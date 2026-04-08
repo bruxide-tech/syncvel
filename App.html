@@ -1,0 +1,87 @@
+
+import React, { useState, useEffect } from 'react';
+import LoginPage from './pages/LoginPage.html';
+import SignUpPage from './pages/SignUpPage.html';
+import FeedPage from './pages/FeedPage.html';
+import ChatPage from './pages/ChatPage.html';
+import ProfilePage from './pages/ProfilePage.html';
+import SettingsPage from './pages/SettingsPage.html';
+import DesignSystemPage from './pages/DesignSystemPage.html';
+import MainLayout from './components/MainLayout.html';
+
+export type AppView = 'login' | 'signup' | 'feed' | 'chat' | 'profile' | 'settings' | 'design-system';
+
+const App: React.FC = () => {
+  const [currentView, setCurrentView] = useState<AppView>('login');
+  const [isPrivateMode, setIsPrivateMode] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '') as AppView;
+      const validViews: AppView[] = ['login', 'signup', 'feed', 'chat', 'profile', 'settings', 'design-system'];
+      
+      if (validViews.includes(hash)) {
+        if (!isAuthenticated && ['feed', 'chat', 'profile', 'settings', 'design-system'].includes(hash)) {
+          window.location.hash = 'login';
+          return;
+        }
+        setCurrentView(hash);
+      } else {
+        window.location.hash = isAuthenticated ? 'feed' : 'login';
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    handleHashChange();
+
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [isAuthenticated]);
+
+  const navigateTo = (view: AppView) => {
+    window.location.hash = view;
+  };
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    navigateTo('feed');
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    navigateTo('login');
+  };
+
+  return (
+    <div 
+      className={`min-h-screen w-full transition-all duration-500 ${isPrivateMode ? 'grayscale-[0.3] saturate-[0.7]' : ''}`}
+      style={isPrivateMode ? { filter: 'saturate(0.7) contrast(0.95)' } : {}}
+    >
+      {!isAuthenticated ? (
+        <>
+          {currentView === 'signup' ? (
+            <SignUpPage onNavigate={() => navigateTo('login')} onAuthSuccess={handleLoginSuccess} />
+          ) : (
+            <LoginPage onNavigate={() => navigateTo('signup')} onAuthSuccess={handleLoginSuccess} />
+          )}
+        </>
+      ) : (
+        <MainLayout currentView={currentView} onNavigate={navigateTo}>
+          {currentView === 'feed' && <FeedPage />}
+          {currentView === 'chat' && <ChatPage />}
+          {currentView === 'profile' && <ProfilePage onLogout={handleLogout} />}
+          {currentView === 'design-system' && <DesignSystemPage onBack={() => navigateTo('settings')} />}
+          {currentView === 'settings' && (
+            <SettingsPage 
+              isPrivateMode={isPrivateMode} 
+              onTogglePrivateMode={() => setIsPrivateMode(!isPrivateMode)}
+              onNavigate={navigateTo}
+            />
+          )}
+        </MainLayout>
+      )}
+    </div>
+  );
+};
+
+export default App;

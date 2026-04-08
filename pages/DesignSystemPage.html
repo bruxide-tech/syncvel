@@ -1,0 +1,149 @@
+
+import React, { useState } from 'react';
+
+interface DesignSystemPageProps {
+  onBack: () => void;
+}
+
+const DesignSystemPage: React.FC<DesignSystemPageProps> = ({ onBack }) => {
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedToken(text);
+    setTimeout(() => setCopiedToken(null), 2000);
+  };
+
+  const ColorTile = ({ name, hex, description }: { name: string; hex: string; description?: string }) => (
+    <div 
+      className="group cursor-pointer"
+      onClick={() => copyToClipboard(hex)}
+    >
+      <div 
+        className="w-full h-24 rounded-2xl shadow-sm mb-3 border border-gray-100 transition-all group-hover:scale-[1.02] group-hover:shadow-md"
+        style={{ backgroundColor: hex }}
+      />
+      <div className="flex justify-between items-start">
+        <div>
+          <p className="text-xs font-black text-gray-900 uppercase tracking-wider">{name}</p>
+          <p className="text-[10px] text-gray-400 font-bold mt-1 uppercase">{hex}</p>
+        </div>
+        {copiedToken === hex && (
+          <span className="text-[8px] font-bold text-[#16BFB3] uppercase animate-in fade-in slide-in-from-right-2">Copied</span>
+        )}
+      </div>
+      {description && <p className="text-[10px] text-gray-400 mt-2 leading-relaxed">{description}</p>}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col min-h-screen bg-[#F9FAFB] animate-in fade-in duration-500">
+      <div className="p-6 bg-white border-b border-gray-100 flex items-center justify-between sticky top-16 z-20">
+        <div className="flex items-center space-x-4">
+          <button onClick={onBack} className="p-2 -ml-2 text-gray-400 hover:text-gray-900 transition-colors">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+          <h2 className="text-xl font-black text-gray-900 tracking-tight">Design System</h2>
+        </div>
+        <div className="px-3 py-1 bg-gray-50 border border-gray-100 rounded-full">
+          <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">v1.0 (Beta)</span>
+        </div>
+      </div>
+
+      <div className="flex-1 p-6 space-y-12 pb-24 max-w-xl mx-auto w-full">
+        <section>
+          <h3 className="text-[10px] font-black text-[#1E7EC8] uppercase tracking-[0.2em] mb-4">Core Philosophy</h3>
+          <p className="text-lg font-medium text-gray-600 leading-relaxed">
+            Syncvel is built on a foundation of <span className="text-gray-900">serenity, balance, and flow</span>. 
+            Our interface uses depth, transparency, and soft gradients to reduce cognitive load.
+          </p>
+        </section>
+
+        <section className="space-y-6">
+          <div className="flex justify-between items-end">
+            <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">01 Color Tokens</h3>
+            <span className="text-[10px] font-bold text-gray-300">Brand Gradient Palette</span>
+          </div>
+          <div className="grid grid-cols-3 gap-6">
+            <ColorTile name="Sync Blue" hex="#1E7EC8" description="Primary Brand Color" />
+            <ColorTile name="Sync Aqua" hex="#1FA4B8" description="Secondary Accent" />
+            <ColorTile name="Sync Teal" hex="#16BFB3" description="Tertiary Accent" />
+          </div>
+          <div className="p-6 rounded-[32px] bg-gradient-to-r from-[#1E7EC8] via-[#1FA4B8] to-[#16BFB3] flex items-center justify-between text-white shadow-lg">
+             <span className="text-sm font-black uppercase tracking-widest">Master Gradient</span>
+             <span className="text-[10px] font-bold opacity-75">Linear: 90deg</span>
+          </div>
+        </section>
+
+        <section className="space-y-6">
+          <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">02 Typography Styles</h3>
+          <div className="bg-white rounded-[32px] p-8 border border-gray-100 space-y-8 shadow-sm">
+            <div className="space-y-2">
+              <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">H1 Bold / 32px / Tracking -0.05</span>
+              <p className="text-3xl font-black text-gray-900">The quick brown fox</p>
+            </div>
+            <div className="space-y-2">
+              <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Body Medium / 15px / Tracking Normal</span>
+              <p className="text-[15px] font-medium text-gray-600 leading-relaxed">
+                Our body text is designed for long-form readability. We use Inter to maintain a modern, geometric feel while ensuring high legibility on mobile displays.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Micro Caps / 10px / Tracking 0.2em</span>
+              <p className="text-[10px] font-black text-[#1FA4B8] uppercase tracking-widest">Staying in sync with the future</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-6">
+          <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">03 Geometry & Radius</h3>
+          <div className="grid grid-cols-2 gap-4">
+             <div className="bg-white p-6 rounded-[32px] border border-gray-100 flex items-center space-x-4 shadow-sm">
+                <div className="w-12 h-12 bg-gray-50 rounded-[32px] border-2 border-dashed border-gray-200" />
+                <div>
+                   <p className="text-sm font-black text-gray-900">32px Radius</p>
+                   <p className="text-[10px] text-gray-400 font-bold uppercase">Main Cards</p>
+                </div>
+             </div>
+             <div className="bg-white p-6 rounded-[20px] border border-gray-100 flex items-center space-x-4 shadow-sm">
+                <div className="w-12 h-12 bg-gray-50 rounded-[20px] border-2 border-dashed border-gray-200" />
+                <div>
+                   <p className="text-sm font-black text-gray-900">20px Radius</p>
+                   <p className="text-[10px] text-gray-400 font-bold uppercase">Inputs & Buttons</p>
+                </div>
+             </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+           <h3 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Handoff Snippet (JSON)</h3>
+           <div className="relative group">
+              <pre className="bg-gray-900 text-gray-400 p-6 rounded-[28px] text-[10px] overflow-x-auto font-mono leading-relaxed">
+{`{
+  "colors": {
+    "primary": "#1E7EC8",
+    "accent": "#1FA4B8",
+    "teal": "#16BFB3",
+    "bg": "#F9FAFB"
+  },
+  "radius": {
+    "card": "32px",
+    "button": "20px",
+    "avatar": "full"
+  },
+  "spacing": "8px base grid",
+  "font": "Inter, sans-serif"
+}`}
+              </pre>
+           </div>
+        </section>
+
+        <footer className="text-center pt-8 border-t border-gray-100">
+           <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest">End of specification</p>
+        </footer>
+      </div>
+    </div>
+  );
+};
+
+export default DesignSystemPage;

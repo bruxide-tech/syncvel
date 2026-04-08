@@ -1,0 +1,8 @@
+{
+  "name": "v2 Syncvel UI",
+  "description": "A high-fidelity mobile-first social app interface for Syncvel featuring a professional, calm, and premium brand aesthetic with custom gradients.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
